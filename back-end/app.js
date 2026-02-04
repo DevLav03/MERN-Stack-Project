@@ -18,7 +18,7 @@ const app = express();
 //Cors error fix
 //app.use(cors());
 app.use(cors({
-  origin: 'http://localhost:4200',
+  origin: 'http://localhost:5173',
   credentials: true
 }));
 app.use(express.json());
