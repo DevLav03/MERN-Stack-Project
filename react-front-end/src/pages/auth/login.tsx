@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+//import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-import "./auth-page.css";
-
 import { setToken } from "../../service/tokenService";
+import { loginApi } from "../../api/login.api";
+//import { useAuth } from "../../context/authContext";
 
 type Errors = {
   email?: string;
@@ -15,6 +15,8 @@ type Touched = {
   email: boolean;
   password: boolean;
 };
+
+//const { login } = useAuth();
 
 const Login = () => {
 
@@ -53,18 +55,24 @@ const Login = () => {
     e.preventDefault();
     setApiError("");
 
-     setTouched({ email: true, password: true });
+    setTouched({ email: true, password: true });
 
     if (!isFormValid) return; // safety guard
 
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/auth/login",
-        { email, password }
-      );
+       const res = await loginApi({
+      email,
+      password,
+    });
 
-      setToken(res.data.token);
-      navigate("/dashboard");
+      if (res.data.status === 'success') {
+        setToken(res.data.accessToken);
+        navigate("/dashboard");
+      } else {
+        setApiError(
+          res.data.message || "Invalid email or password"
+        );
+      }
 
     } catch (err: any) {
       setApiError(
@@ -84,16 +92,16 @@ const Login = () => {
           type="email"
           placeholder="Email"
           value={email}
-           onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => setEmail(e.target.value)}
           onBlur={() => setTouched((t) => ({ ...t, email: true }))}
         />
-        { touched.password && errors.email && <p className="error">{errors.email}</p>}
+        {touched.password && errors.email && <p className="error">{errors.email}</p>}
 
         <input
           type="password"
           placeholder="Password"
           value={password}
-         onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => setPassword(e.target.value)}
           onBlur={() => setTouched((t) => ({ ...t, password: true }))}
         />
         {touched.password && errors.password && <p className="error">{errors.password}</p>}

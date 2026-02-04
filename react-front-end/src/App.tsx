@@ -1,15 +1,11 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter } from 'react-router-dom';
 
-import Login from './pages/auth/login';
-import Dashboard from './pages/admin/dashboard';
+import AppRoutes from './routes/appRoutes.tsx';
 
 const App = () => {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   );
 
