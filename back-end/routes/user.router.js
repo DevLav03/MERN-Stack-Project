@@ -8,15 +8,30 @@ const verifyToken = require('../middleware/auth.middleware.js');
 const { getUsers } = require('../controller/user.controller.js');
 
 // GET all users data
-router.get('/userdata', verifyToken, getUsers, async (req, res) => {
+router.get('/userdata', verifyToken, async (req, res) => {
   try {
-    const userData = await User.find().select('-password');
+    printf('REQ USER:', req.user);
+    // Get logged-in user
+    const user = await User.findById(req.user.id).select('-password');
 
-    if (!userData) {
+    if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    res.json({ status: 'success', userData });
+    let userData;
+
+    if (user.role === 'admin') {
+      // Admin can see all users
+      userData = await User.find().select('-password');
+    } else {
+      // Normal user can only see users with role = user
+      userData = await User.find({ role: 'user' }).select('-password');
+    }
+
+    res.json({
+      status: 'success',
+      userData,
+    });
 
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -115,7 +130,7 @@ router.post('/userdata', verifyToken, async (req, res) => {
 
     res.json({
       status: 'success',
-      message: 'Login successful'
+      message: 'User Create Successfully!!!'
     });
 
   } catch (err) {
@@ -132,7 +147,7 @@ router.put('/userdata/:id', verifyToken, async (req, res) => {
     const { name, email, password, role } = req.body;
 
     // 1. Check user already exists
-    const userExists = await User.findOne({ email , _id: { $ne: userId } });
+    const userExists = await User.findOne({ email, _id: { $ne: userId } });
     if (userExists) {
       return res.json({ staus: 'failed', message: 'Email already registered' });
     }

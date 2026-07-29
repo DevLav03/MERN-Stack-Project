@@ -1,14 +1,33 @@
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
+
+import { getProfile } from "../api/profile.api";
+
 import Header from "../component/header";
 import Sidebar from "../component/navbar";
 import Footer from "../component/footer";
 
-import './adminLayout.css'
+import './adminLayout.css';
+
+type User = {
+  role: any;
+};
 
 const AdminLayout = () => {
+
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    getProfile().then((data) => {
+      setUser({ role: data.role });
+    });
+  }, []);
+
+  if (!user) return null; // or loader
+
   return (
     <div className="admin-container">
-      <Sidebar />
+      <Sidebar role={user.role} />
 
       <div className="main-content">
         <Header />
@@ -22,3 +41,4 @@ const AdminLayout = () => {
 };
 
 export default AdminLayout;
+

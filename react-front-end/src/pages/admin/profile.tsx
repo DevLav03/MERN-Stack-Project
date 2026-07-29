@@ -1,22 +1,42 @@
-//import { useNavigate } from "react-router-dom";
-//import { useAuth } from "../../context/authContext";
+import { useEffect, useState } from "react";
 
-//const { logout } = useAuth();
-//const navigate = useNavigate();
+import { getProfile, logout } from "../../api/profile.api";
+
+type ProfileData = {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+};
 
 const Profile = () => {
-    return (
-  <button type="submit" onClick={handleLogout}>
-          Login
-        </button>);
+  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getProfile()
+      .then((data) => setProfile(data))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+  if (!profile) return <p>No profile data</p>;
+
+  return (
+    <div>
+      <h2>Profile</h2>
+
+      <div>
+        <p><strong>Name:</strong> {profile.name}</p>
+        <p><strong>Email:</strong> {profile.email}</p>
+        <p><strong>Role:</strong> {profile.role}</p>
+
+        <button onClick={logout} className="errorButton">
+          Logout
+        </button>
+      </div>
+    </div>
+  );
 };
-
-
-const handleLogout = () => {
-    //logout();
-    //navigate("/login");
-};
-
-
 
 export default Profile;
