@@ -8,30 +8,34 @@ const verifyToken = require('../middleware/auth.middleware.js');
 const { getUsers } = require('../controller/user.controller.js');
 
 // GET all users data
-router.get('/userdata', verifyToken, async (req, res) => {
+router.get('/userdata', verifyToken, getUsers, async (req, res) => {
   try {
-    printf('REQ USER:', req.user);
+
+    // console.log('REQ USER ID:', req);
+
     // Get logged-in user
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await User.findById(req.userId).select('-password');
+
+    //console.log('Logged-in user:', user);
 
     if (!user) {
+      //console.log('User not found');
       return res.status(404).json({ message: 'User not found' });
     }
 
     let userData;
 
-    if (user.role === 'admin') {
-      // Admin can see all users
-      userData = await User.find().select('-password');
-    } else {
-      // Normal user can only see users with role = user
+    //console.log('Logged-in user role:', user.role);
+
+    if (user.role === 'user') {
       userData = await User.find({ role: 'user' }).select('-password');
+      //console.log('userData user:', userData);
+    } else {
+      userData = await User.find().select('-password');
+      //console.log('userData admin:', userData);
     }
 
-    res.json({
-      status: 'success',
-      userData,
-    });
+    res.json({ status: 'success', userData });
 
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
